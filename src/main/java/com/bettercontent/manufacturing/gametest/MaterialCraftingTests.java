@@ -2,6 +2,19 @@ package com.bettercontent.manufacturing.gametest;
 
 import com.bettercontent.manufacturing.ManufacturingMod;
 import com.bettercontent.manufacturing.persistence.BuildNbt;
+import com.bettercontent.manufacturing.persistence.SettingsNbt;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockSourceImpl;
+import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.ChestBoat;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
 import com.bettercontent.manufacturing.recipe.*;
 import com.bettercontent.manufacturing.tconstruct.NativeParts;
 import com.google.gson.JsonParser;
@@ -39,6 +52,83 @@ public final class MaterialCraftingTests {
             """.replace("COUNT", Integer.toString(count));
         return ManufacturingRecipes.SHAPED.get().fromJson(new ResourceLocation("better_manufacturing:fixture"), JsonParser.parseString(json).getAsJsonObject());
     }
+    @GameTest(template = "empty")
+    public static void boatPartsSurviveUpgradeAndPlacement(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var access = level.registryAccess();
+        var handle = (ToolPartItem) ForgeRegistries.ITEMS.getValue(new ResourceLocation("tconstruct:tool_handle"));
+        var binding = (ToolPartItem) ForgeRegistries.ITEMS.getValue(new ResourceLocation("tconstruct:tool_binding"));
+        var wood = new MaterialId("tconstruct:wood");
+        var iron = new MaterialId("tconstruct:iron");
+        var recipe = ManufacturingRecipes.VARIANT.get().fromJson(new ResourceLocation("minecraft:oak_boat"), JsonParser.parseString("""
+            {"pattern":["H H","PHP","PPP"],"key":{"H":{"item":"tconstruct:tool_handle"},"P":{"item":"minecraft:oak_planks"}},
+             "result":{"item":"minecraft:oak_boat"},"function":"better_manufacturing:minecraft/boat",
+             "parts":[{"role":"port","slot":0},{"role":"starboard","slot":2},{"role":"brace","slot":4}]}
+            """).getAsJsonObject());
+        var grid = grid();
+        for (int i = 0; i < 9; ++i) if (i != 1) grid.setItem(i, i == 0 || i == 2 || i == 4
+            ? handle.withMaterial(wood) : new ItemStack(Items.OAK_PLANKS));
+        helper.assertTrue(recipe.matches(grid, level) && SettingsNbt.read(recipe.assemble(grid, access).getTag(), "minecraft:oak_boat")
+            .properties().get("durability") == 1.0, "Wood handles must craft at baseline");
+        grid.setItem(4, handle.withMaterial(iron));
+        var hull = recipe.assemble(grid, access);
+        var saved = SettingsNbt.read(hull.getTag(), "minecraft:oak_boat");
+        var rate = saved.properties().get("durability");
+        helper.assertTrue(Math.abs(rate - 3.1 / 3) < 1e-6 && saved.materials().get("brace").equals("tconstruct:iron"), "Mixed hull wrong");
+        var upgrade = ManufacturingRecipes.CHEST_BOAT.get();
+        var id = new ResourceLocation("minecraft:oak_chest_boat");
+        var chest = upgrade.fromJson(id, JsonParser.parseString("""
+            {"ingredients":[{"item":"minecraft:oak_boat"},{"item":"minecraft:chest"},
+              {"item":"tconstruct:tool_binding"},{"item":"tconstruct:tool_binding"}],"result":{"item":"minecraft:oak_chest_boat"}}
+            """).getAsJsonObject());
+        var buffer = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        try {
+            upgrade.toNetwork(buffer, chest);
+            chest = upgrade.fromNetwork(id, buffer);
+        } finally { buffer.release(); }
+        grid = grid();
+        grid.setItem(8, binding.withMaterial(wood));
+        grid.setItem(1, binding.withMaterial(iron));
+        grid.setItem(5, new ItemStack(Items.CHEST));
+        grid.setItem(6, new ItemStack(Items.OAK_BOAT));
+        helper.assertTrue(chest.matches(grid, level) && SettingsNbt.read(chest.assemble(grid, access).getTag(), id.toString())
+            .properties().get("durability") == 1.0, "Legacy hull upgrade changed baseline");
+        grid.getItem(6).getOrCreateTag().putString(SettingsNbt.KEY, "invalid");
+        helper.assertTrue(!chest.matches(grid, level), "Malformed hull upgraded");
+        grid.setItem(6, hull.copy());
+        var upgraded = chest.assemble(grid, access);
+        var settings = SettingsNbt.read(upgraded.getTag(), id.toString());
+        helper.assertTrue(chest.matches(grid, level) && settings.properties().equals(saved.properties())
+            && settings.materials().entrySet().containsAll(saved.materials().entrySet()) && settings.materials().size() == 5,
+            "Chest upgrade lost settings");
+        grid.setItem(1, binding.withMaterial(wood));
+        grid.setItem(8, binding.withMaterial(iron));
+        helper.assertTrue(ItemStack.isSameItemSameTags(upgraded, chest.assemble(grid, access)), "Shapeless order changed binding identity");
+
+        var water = new BlockPos(2, 1, 2);
+        helper.setBlock(water, Blocks.WATER);
+        var player = helper.makeMockSurvivalPlayer();
+        var pos = helper.absolutePos(water);
+        player.moveTo(pos.getX() + .5, pos.getY() + 1.2, pos.getZ() + .5, 0, 90);
+        player.setItemInHand(InteractionHand.MAIN_HAND, hull);
+        hull.use(level, player, InteractionHand.MAIN_HAND);
+        var boats = helper.getEntities(EntityType.BOAT, water, 3);
+        helper.assertTrue(boats.size() == 1 && boats.get(0).getPersistentData().getCompound("better_manufacturing:boat")
+            .getDouble("durability") == rate, "Hand placement lost rating");
+        boats.get(0).discard();
+        helper.setBlock(water.north(), Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.SOUTH));
+        new BoatDispenseItemBehavior(Boat.Type.OAK, true).execute(new BlockSourceImpl(level, helper.absolutePos(water.north())), upgraded);
+        var vessels = helper.getEntities(EntityType.CHEST_BOAT, water, 3);
+        helper.assertTrue(vessels.size() == 1, "Chest boat did not dispense");
+        var restored = new ChestBoat(level, 0, 0, 0);
+        restored.load(vessels.get(0).saveWithoutId(new CompoundTag()));
+        var record = restored.getPersistentData().getCompound("better_manufacturing:boat");
+        helper.assertTrue(record.getDouble("durability") == rate && record.getCompound("materials").size() == 5,
+            "Dispenser placement or entity reload lost boat settings");
+        vessels.get(0).discard();
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void explicitSubassemblyTransfers(GameTestHelper helper) {
         var serializer = ManufacturingRecipes.SHAPED.get();

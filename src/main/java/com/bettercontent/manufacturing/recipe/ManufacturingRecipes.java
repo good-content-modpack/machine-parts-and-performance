@@ -21,6 +21,7 @@ public final class ManufacturingRecipes {
         () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(DrillRetoolingRecipe::new));
     public static final RegistryObject<RecipeSerializer<MeshRetoolingRecipe>> MESH_RETOOL = SERIALIZERS.register("retool_mesh_frame",
         () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(MeshRetoolingRecipe::new));
+    public static final RegistryObject<RecipeSerializer<ChestBoatRecipe>> CHEST_BOAT = SERIALIZERS.register("chest_boat", ChestBoatRecipe.Serializer::new);
     public static final RegistryObject<RecipeSerializer<PartVariantRecipe>> VARIANT = SERIALIZERS.register("part_variant", PartVariantSerializer::new);
     public static final RegistryObject<RecipeSerializer<com.bettercontent.manufacturing.integration.pneumatictools.PneuDrillBitSourceRecipe>> PNEU_DRILL_BIT_SOURCE =
         net.minecraftforge.fml.ModList.get().isLoaded("pneumaticcraft") ? SERIALIZERS.register("pneu_drill_bit_source", com.bettercontent.manufacturing.integration.pneumatictools.PneuDrillBitSourceRecipe.Serializer::new) : null;

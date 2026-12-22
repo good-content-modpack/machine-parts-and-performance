@@ -203,7 +203,7 @@ val clientFixture by sourceSets.creating {
 }
 require(nativeProfile == "core" || withCreate) { "Wave-two native profiles require Create" }
 val nativeTestCount = providers.gradleProperty("manufacturingNativeTestCount").map(String::toInt).orNull
-    ?: if (withCreate) 23 else 11 // 21 wave9 baseline plus two Wave2Core tests
+    ?: if (withCreate) 24 else 12 // Includes vanilla boat crafting and placement in both profiles.
 val catalogueTestCount = if (!catalogueFixtureEnabled) 0 else if (nativeProfile == "catalogue") 4 else 1
 val expectedNativeTestCount = nativeTestCount + catalogueTestCount
 val authoredDrillData = listOf(
@@ -481,7 +481,7 @@ tasks.matching { it.name == "runGameTestServer" }.configureEach {
     if (withCreate) dependsOn(verifyCreateFixture)
     if (nativeProfile != "core") dependsOn(tasks.named(wave2Fixture.classesTaskName))
     doFirst {
-        if (nativeProfile != "core") check(expectedNativeTestCount > 23) { "Positive $nativeProfile profile requires more than the 23 core tests (21 wave9 + two Wave2Core tests)" }
+        if (nativeProfile != "core") check(expectedNativeTestCount > 24) { "Positive $nativeProfile profile requires more than the 24 core tests" }
         val directory = nativeDirectory.get().asFile
         check(!directory.exists()) { "Refusing reused native fixture: $directory" }
         directory.mkdirs()

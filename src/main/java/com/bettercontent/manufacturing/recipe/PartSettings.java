@@ -24,6 +24,7 @@ public final class PartSettings {
         // Family recipes share the shaped-result codec; each owner validates its own
         // output, part roles and native property envelope. No runtime material lookup.
         switch (function) {
+            case "better_manufacturing:minecraft/boat": return com.bettercontent.manufacturing.integration.boat.BoatSettings.hull(output, inputs);
             case "better_manufacturing:sifter/machine": return com.bettercontent.manufacturing.integration.sifter.SifterFrameSettings.bake(output, function, inputs);
             case "better_manufacturing:create/field_work", "better_manufacturing:create/rolling": return com.bettercontent.manufacturing.integration.createactors.CreateActorsPartSettings.bake(output, function, inputs);
             case "better_manufacturing:createbulk/crushing_wheel", "better_manufacturing:createbulk/weighted_ejector", "better_manufacturing:createbulk/steam_engine": return com.bettercontent.manufacturing.integration.createbulk.BulkPartSettings.bake(output, function, inputs);

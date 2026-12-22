@@ -17,6 +17,7 @@ public final class NumericEvaluator {
         String function = inputs.function();
         if (!function.startsWith(PREFIX)) throw new IllegalArgumentException("Unknown numeric function");
         Map<String, Double> result = switch (function.substring(PREFIX.length())) {
+            case "minecraft/boat", "minecraft/chest_boat" -> boat(output, inputs);
             case "sifter/machine" -> sifter(output, inputs);
             case "create/field_work", "create/rolling" -> actor(output, inputs);
             case "createbulk/crushing_wheel", "createbulk/weighted_ejector", "createbulk/steam_engine" -> bulk(output, inputs);
@@ -60,6 +61,21 @@ public final class NumericEvaluator {
         if (tier != (harvestTier != null) || tier && harvestTier.isBlank())
             throw new IllegalArgumentException("Wrong harvest-tier evidence");
         return result;
+    }
+
+    private static Map<String, Double> boat(String output, NumericInputs n) {
+        boolean chest = n.function().equals(PREFIX + "minecraft/chest_boat");
+        String hull = chest ? output.replace("_chest_", "_") : output;
+        if (chest && hull.equals(output)) throw new IllegalArgumentException("Not a chest vessel");
+        output(hull, Set.of("minecraft:oak_boat", "minecraft:spruce_boat", "minecraft:birch_boat",
+            "minecraft:jungle_boat", "minecraft:acacia_boat", "minecraft:dark_oak_boat", "minecraft:cherry_boat",
+            "minecraft:mangrove_boat", "minecraft:bamboo_raft"));
+        if (chest) {
+            shape(n, Set.of(), Map.of("hull", "durability"));
+            return Map.of("durability", component(n, "hull", "durability"));
+        }
+        shape(n, "port", "starboard", "brace");
+        return Map.of("durability", (r(n, "port", MD) + r(n, "starboard", MD) + r(n, "brace", MD)) / 3);
     }
 
     /** Native conversions preserve an already baked bounded scalar; blade assembly weights by native segment length. */

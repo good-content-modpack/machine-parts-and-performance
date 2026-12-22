@@ -11,9 +11,10 @@ public final class CreateMixinPlugin implements IMixinConfigPlugin {
     @Override public boolean shouldApplyMixin(String target, String mixin) {
         String name = mixin.substring(mixin.lastIndexOf('.') + 1);
         // The shared vanilla BlockItem bridge guards each optional family at the callsite.
-        if (name.equals("BlockItemBuildMixin")) return true;
+        if (name.equals("BlockItemBuildMixin") || name.startsWith("BoatPlacementMixins$")) return true;
         String owner;
-        if (name.startsWith("Sifter")) owner = "createsifter";
+        if (name.equals("EmiMeshFillMixin")) owner = "emi";
+        else if (name.startsWith("Sifter")) owner = "createsifter";
         else if (name.startsWith("Pneu") || name.startsWith("Pneumatictools")) owner = "pneumaticcraft";
         else if (name.startsWith("Compressed")) owner = "compressedcreativity";
         else if (name.startsWith("Diesel")) owner = "createdieselgenerators";

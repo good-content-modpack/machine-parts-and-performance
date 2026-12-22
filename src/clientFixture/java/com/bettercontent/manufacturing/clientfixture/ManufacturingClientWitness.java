@@ -13,6 +13,13 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.drill.DrillBlock;
 import dev.emi.emi.api.EmiApi;
+import dev.emi.emi.api.recipe.handler.EmiCraftContext;
+import dev.emi.emi.handler.CraftingRecipeHandler;
+import dev.emi.emi.registry.EmiRecipeFiller;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -66,10 +73,12 @@ public final class ManufacturingClientWitness {
         if (!(part instanceof ToolPartItem nativePart)) throw new IllegalStateException("Native TCon part absent: " + partId);
         var input = grid();
         if (recipeId.equals(DRILL_RECIPE)) {
+            input.setItem(0, new ItemStack(Items.IRON_INGOT));
             for (int slot : new int[] {1, 3, 5}) input.setItem(slot, AllItems.ANDESITE_ALLOY.asStack());
             input.setItem(4, nativePart.withMaterial(new MaterialId(material)));
             input.setItem(7, AllBlocks.ANDESITE_CASING.asStack());
         } else {
+            for (int slot : new int[] {0, 2, 6, 8}) input.setItem(slot, new ItemStack(Items.STICK));
             for (int slot : new int[] {1, 3, 5, 7}) input.setItem(slot, nativePart.withMaterial(new MaterialId(material)));
             input.setItem(4, new ItemStack(Items.STRING));
         }
@@ -89,6 +98,119 @@ public final class ManufacturingClientWitness {
             throw new IllegalStateException("Obsolete v1 settings were accepted or mutated: " + output);
     }
 
+    private static void checkMeshTransfer() {
+        var level = Minecraft.getInstance().level;
+        var id = new ResourceLocation(MESH_RECIPE);
+        var nativeRecipe = (PartVariantRecipe) level.getRecipeManager().byKey(id).orElseThrow();
+        var page = EmiApi.getRecipeManager().getRecipe(id);
+        var handle = (ToolPartItem) ForgeRegistries.ITEMS.getValue(new ResourceLocation("tconstruct:tool_handle"));
+        var handler = new CraftingRecipeHandler();
+        for (int iron : new int[] {4, 2, 1}) {
+            var inventory = new Inventory(Minecraft.getInstance().player);
+            var screen = new CraftingScreen(new CraftingMenu(0, inventory), inventory, Component.empty());
+            inventory.setItem(0, new ItemStack(Items.STICK, 4));
+            inventory.setItem(1, new ItemStack(Items.STRING));
+            var metal = handle.withMaterial(new MaterialId("tconstruct:iron"));
+            inventory.setItem(2, metal.copyWithCount(iron));
+            if (iron < 4) inventory.setItem(3, handle.withMaterial(new MaterialId("tconstruct:slimewood")).copyWithCount(2));
+            boolean available = handler.getInventory(screen).canCraft(page);
+            var selected = EmiRecipeFiller.getStacks(handler, page, screen, 1);
+            if (iron == 1) {
+                if (available || selected != null) throw new IllegalStateException("EMI reused a missing fourth handle");
+                continue;
+            }
+            if (!available || selected == null) throw new IllegalStateException("String Mesh fill failed: iron=" + iron + ", available=" + available);
+            var input = grid();
+            for (int i = 0; i < selected.size(); i++) input.setItem(i, selected.get(i));
+            if (!nativeRecipe.matches(input, level) || selected.stream().filter(s -> ItemStack.isSameItemSameTags(s, metal)).count() != iron)
+                throw new IllegalStateException("String Mesh fill lost handle materials");
+        }
+    }
+
+    private static volatile boolean meshFillVerified;
+
+    private static void openMeshTable(Minecraft client) {
+        client.setScreen(null);
+        var server = client.getSingleplayerServer();
+        var id = client.player.getUUID();
+        server.execute(() -> {
+            try {
+                var player = server.getPlayerList().getPlayer(id);
+                var level = player.serverLevel();
+                var pos = player.blockPosition().east();
+                var table = Blocks.CRAFTING_TABLE.defaultBlockState();
+                level.setBlockAndUpdate(pos, table);
+                player.setGameMode(GameType.SURVIVAL);
+                var inventory = player.getInventory();
+                inventory.clearContent(); // Only the copied fixture, after all inventory screenshots.
+                inventory.setItem(0, new ItemStack(Items.STICK, 4));
+                inventory.setItem(1, new ItemStack(Items.STRING));
+                var handle = (ToolPartItem) ForgeRegistries.ITEMS.getValue(new ResourceLocation("tconstruct:tool_handle"));
+                inventory.setItem(2, handle.withMaterial(new MaterialId("tconstruct:iron")).copyWithCount(2));
+                inventory.setItem(3, handle.withMaterial(new MaterialId("tconstruct:slimewood")).copyWithCount(2));
+                player.openMenu(table.getMenuProvider(level, pos));
+            } catch (Throwable failure) { setupFailure = failure; }
+        });
+    }
+
+    private static void verifyMeshTable(Minecraft client) {
+        var server = client.getSingleplayerServer();
+        var id = client.player.getUUID();
+        server.execute(() -> {
+            try {
+                var player = server.getPlayerList().getPlayer(id);
+                if (!(player.containerMenu instanceof CraftingMenu menu) || !player.getInventory().isEmpty())
+                    throw new IllegalStateException("Transfer did not move the exact source inventory");
+                var result = menu.getSlot(0).getItem();
+                if (!result.is(mesh.getItem()) || SettingsNbt.read(result.getTag(), MESH_RECIPE) == null)
+                    throw new IllegalStateException("Server did not produce a rated String Mesh");
+                int iron = 0, wood = 0;
+                for (int i = 1; i <= 9; i++) {
+                    var stack = menu.getSlot(i).getItem();
+                    if (stack.getCount() != 1) throw new IllegalStateException("Bad server grid count at " + i);
+                    if (stack.getItem() instanceof ToolPartItem part) {
+                        var material = part.getMaterial(stack).toString();
+                        if (material.equals("tconstruct:iron")) iron++;
+                        if (material.equals("tconstruct:slimewood")) wood++;
+                    }
+                }
+                if (iron != 2 || wood != 2) throw new IllegalStateException("Server lost mixed handle materials");
+                meshFillVerified = true;
+            } catch (Throwable failure) { setupFailure = failure; }
+        });
+    }
+
+    private static void checkComponentTransfer() {
+        var level = Minecraft.getInstance().level;
+        var handle = (ToolPartItem) ForgeRegistries.ITEMS.getValue(new ResourceLocation("tconstruct:tool_handle"));
+        var component = handle.withMaterial(new MaterialId("tconstruct:slimewood"));
+        for (String name : new String[] {"whisk", "mechanical_mixer"}) {
+            var id = new ResourceLocation("create", "crafting/kinetics/" + name);
+            var nativeRecipe = (PartVariantRecipe) level.getRecipeManager().byKey(id).orElseThrow();
+            var page = EmiApi.getRecipeManager().getRecipe(id);
+            var input = grid();
+            // Use isolated inventory slots, not the player's live menu or network.
+            var inventory = new Inventory(Minecraft.getInstance().player);
+            var screen = new CraftingScreen(new CraftingMenu(0, inventory), inventory, Component.empty());
+            for (int i = 0; i < nativeRecipe.getIngredients().size(); i++) {
+                var ingredient = nativeRecipe.getIngredients().get(i);
+                if (ingredient.isEmpty()) continue;
+                var stack = i == nativeRecipe.parts().get(0).slot() ? component : ingredient.getItems()[0].copy();
+                inventory.setItem(i, stack);
+            }
+            var handler = new CraftingRecipeHandler();
+            if (page == null || !handler.getInventory(screen).canCraft(page))
+                throw new IllegalStateException("EMI marked physical component missing for " + id);
+            var selected = EmiRecipeFiller.getStacks(handler, page, screen, 1);
+            if (selected == null) throw new IllegalStateException("EMI could not select stacks for " + id);
+            for (int i = 0; i < selected.size(); i++) input.setItem(i, selected.get(i));
+            if (!nativeRecipe.matches(input, level)) throw new IllegalStateException("Invalid EMI fill for " + id);
+            component = nativeRecipe.assemble(input, level.registryAccess());
+            if (SettingsNbt.read(component.getTag(), "create:" + name) == null)
+                throw new IllegalStateException("Missing configured result for " + id);
+        }
+    }
+
     private static boolean recipePage(String recipeId, String output) {
         var recipe = EmiApi.getRecipeManager().getRecipe(new ResourceLocation(recipeId));
         if (recipe == null) return false;
@@ -99,6 +221,8 @@ public final class ManufacturingClientWitness {
             || EmiApi.getIndexStacks().stream().noneMatch(index -> index.isEqual(emiOutput))
             || EmiApi.getRecipeManager().getRecipesByOutput(emiOutput).isEmpty())
             throw new IllegalStateException("Generic native recipe output is not searchable in EMI: " + recipeId);
+        if (recipeId.equals(DRILL_RECIPE)) checkComponentTransfer();
+        if (recipeId.equals(MESH_RECIPE)) checkMeshTransfer();
         EmiApi.displayRecipe(recipe);
         return true;
     }
@@ -188,10 +312,24 @@ public final class ManufacturingClientWitness {
                 phase++; next = ticks + 35;
             } else if (phase < IMAGES.length * 2) {
                 screenshot(client, IMAGES[phase / 2]); phase++; next = ticks + 20;
-            } else {
+            } else if (phase == IMAGES.length * 2) {
+                openMeshTable(client);
+                phase++;
+            } else if (phase == IMAGES.length * 2 + 1) {
+                if (!(client.screen instanceof CraftingScreen table) || !table.getMenu().getSlot(37).hasItem()) return;
+                var page = EmiApi.getRecipeManager().getRecipe(new ResourceLocation(MESH_RECIPE));
+                if (!EmiRecipeFiller.performFill(page, table, EmiCraftContext.Type.FILL_BUTTON, EmiCraftContext.Destination.NONE, 1))
+                    throw new IllegalStateException("EMI rejected String Mesh fill button");
+                phase++;
+            } else if (phase == IMAGES.length * 2 + 2) {
+                if (!client.player.containerMenu.getSlot(0).getItem().is(mesh.getItem())) return;
+                verifyMeshTable(client);
+                phase++;
+            } else if (meshFillVerified) {
                 Files.writeString(client.gameDirectory.toPath().resolve("client-witness.json"), """
                     {"status": "passed", "scope":"isolated_userdev_v2_drill_sifter_client", "pack_runtime_accepted":false,
                      "v2_drill_packet":true, "v2_mesh_packet":true, "emi_native_pages_searchable":true,
+                     "emi_mixed_mesh_server_fill":true,
                      "v1_settings_rejected":true, "screenshots":["drill-native-recipe.png","drill-installed-world.png","drill-inventory.png",
                      "mesh-native-recipe.png","mesh-installed-world.png","mesh-inventory.png"]}
                     """);
