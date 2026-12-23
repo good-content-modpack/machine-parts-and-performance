@@ -34,7 +34,7 @@ public final class PneuDrillBitSourceRecipe extends CustomRecipe {
             && !output.equals("pneumaticcraft:drill_bit_compressed_iron")
             && !output.equals(PneuDrillBitSource.DIAMOND)) throw new IllegalArgumentException("Unknown drill bit");
         ResourceLocation expected = new ResourceLocation(switch (output) {
-            case "pneumaticcraft:drill_bit_iron" -> "forge:ingots/iron";
+            case "pneumaticcraft:drill_bit_iron" -> PneuDrillBitSource.baseBitMaterial();
             case "pneumaticcraft:drill_bit_compressed_iron" -> "forge:ingots/compressed_iron";
             case "pneumaticcraft:drill_bit_diamond" -> "forge:storage_blocks/diamond";
             default -> "forge:ingots/netherite";

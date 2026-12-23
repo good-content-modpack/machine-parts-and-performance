@@ -26,7 +26,7 @@ public final class PneuPreparedDrillBitIngredient extends AbstractIngredient {
     public PneuPreparedDrillBitIngredient(String output, ResourceLocation tag) {
         super(Stream.of(new Ingredient.TagValue(TagKey.create(Registries.ITEM, tag))));
         ResourceLocation expected = new ResourceLocation(switch (output) {
-            case "pneumaticcraft:drill_bit_iron" -> "forge:ingots/iron";
+            case "pneumaticcraft:drill_bit_iron" -> PneuDrillBitSource.baseBitMaterial();
             case "pneumaticcraft:drill_bit_compressed_iron" -> "forge:ingots/compressed_iron";
             case "pneumaticcraft:drill_bit_diamond" -> "forge:storage_blocks/diamond";
             default -> throw new IllegalArgumentException("Wrong prepared bit output");

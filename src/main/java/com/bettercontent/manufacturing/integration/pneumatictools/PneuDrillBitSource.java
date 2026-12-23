@@ -24,10 +24,16 @@ public final class PneuDrillBitSource {
         "pneumaticcraft:drill_bit_compressed_iron", DIAMOND);
     private PneuDrillBitSource() {}
 
+    // Lineage installs its own bronze stock; standalone profiles retain PNCR iron.
+    static String baseBitMaterial() {
+        return ForgeRegistries.ITEMS.containsKey(new ResourceLocation("kubejs", "bronze_ingot"))
+            ? "forge:ingots/bronze" : "forge:ingots/iron";
+    }
+
     public static boolean thermoInput(ItemStack stack, String output) {
         if (!THERMO.contains(output)) return false;
         String material = switch (output) {
-            case "pneumaticcraft:drill_bit_iron" -> "forge:ingots/iron";
+            case "pneumaticcraft:drill_bit_iron" -> baseBitMaterial();
             case "pneumaticcraft:drill_bit_compressed_iron" -> "forge:ingots/compressed_iron";
             default -> "forge:storage_blocks/diamond";
         };
