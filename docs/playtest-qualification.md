@@ -1,4 +1,4 @@
-# Better Manufacturing — Lineage playtest qualification (source inventory)
+# Machine Parts & Performance — Lineage playtest qualification (source inventory)
 
 **Status: authoring only, unexecuted.** This describes this checkout, not the contents of any staged build-69 binary. Compare the candidate's JAR/source identity and pack input hashes before treating a result as shipped evidence. Build 69 is an inventory reference, not permission to run or release anything. No tests, builds, packaging or runtime tiers were run for this document.
 
