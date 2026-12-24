@@ -12,7 +12,7 @@ import tomllib
 from coverage import validate as validate_selection
 from source_identity import fingerprint
 
-SCHEMA = 'better_manufacturing.implementation.v1'
+SCHEMA = 'machine_parts.implementation.v1'
 SHA = re.compile(r'[a-f0-9]{64}\Z')
 AUDITS = {'registration', 'native_behavior', 'acquisition', 'policy', 'reference'}
 NATIVE = {'two_fixture_builds', 'craft_install_operate', 'save_reload', 'recover_retool',
@@ -78,7 +78,7 @@ def validate(selection, ledger, workspace):
             if feature.get('pack_acceptance') != 'pending': raise ValueError('source feature cannot promote pack acceptance')
             if not feature.get('implementation_files'): raise ValueError('missing feature implementation')
             for reference in feature['implementation_files']: bound_file(reference, workspace)
-            verify_receipts('better_manufacturing:feature/' + name, feature, required, workspace, feature_digest)
+            verify_receipts('machine_parts:feature/' + name, feature, required, workspace, feature_digest)
         except (ValueError, KeyError, TypeError, OSError) as failure: errors.append(name + ': ' + str(failure))
     for identity in records.keys() - selected.keys(): errors.append('unselected implementation entry: ' + identity)
     if selection.get('unexpanded_recipe_only_families'): errors.append('recipe-only families still unexpanded')
@@ -124,7 +124,7 @@ def verify_receipts(identity, record, required, workspace, upstream_hash):
     if not record.get('evidence'): raise ValueError('missing owner-local evidence')
     for reference in record['evidence']:
         receipt = json.loads(bound_file(reference, workspace).read_text())
-        if (receipt.get('schema') != 'better_manufacturing.owner_local.v1' or receipt.get('status') != 'passed'
+        if (receipt.get('schema') != 'machine_parts.owner_local.v1' or receipt.get('status') != 'passed'
             or receipt.get('full_pack_accepted') is not False or receipt.get('subject') != identity
             or receipt.get('upstream_sha256') != upstream_hash):
             raise ValueError('unbound owner-local receipt')
@@ -189,7 +189,7 @@ def validate_pinned_sources(selection, pack, cache):
         try:
             artifact = source['artifact']
             if Path(artifact).name != artifact: raise ValueError('invalid artifact filename')
-            if namespace in {'better_rail_beetle', 'better_industrial_heat'}:
+            if namespace in {'rail_beetle', 'heat_pipes'}:
                 archive = pack / 'mods' / artifact
             else:
                 pin = pins.get(artifact)
@@ -209,7 +209,7 @@ def main():
     parser.add_argument('--workspace', type=Path, required=True)
     parser.add_argument('--initialize', action='store_true', help='Create a pending ledger; refuse to overwrite one')
     args = parser.parse_args()
-    directory = args.pack / 'kubejs/data/better_manufacturing'
+    directory = args.pack / 'kubejs/data/machine_parts'
     selection = json.loads((directory / 'coverage.json').read_text())
     target = directory / 'implementation.json'
     if args.initialize:

@@ -40,7 +40,7 @@ class ImplementationCoverageTests(unittest.TestCase):
         png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 320, 180, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(pixels)) + chunk(b'IEND', b'')
         image = self.binding(root, 'run/image.png', png)
         review = self.binding(root, 'run/review.json', json.dumps({'subject':'test:drill', 'status':'passed', 'images':[image]}))
-        receipt = {'schema':'better_manufacturing.owner_local.v1', 'status':'passed', 'full_pack_accepted':False,
+        receipt = {'schema':'machine_parts.owner_local.v1', 'status':'passed', 'full_pack_accepted':False,
             'subject':'test:drill', 'upstream_sha256':'a'*64, 'production_sources':sources, 'cases':cases,
             'execution':self.binding(root, 'run/execution.json', json.dumps(execution)), 'visual_review':review}
         record = {'implementation':'complete', 'owner_local':'passed', 'pack_acceptance':'pending',

@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "better_manufacturing:bronze_adze_head_cast",
-    "better_manufacturing:brass_adze_head_cast"
+    "machine_parts:bronze_adze_head_cast",
+    "machine_parts:brass_adze_head_cast"
   ]
 }

@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "better_manufacturing:bronze_gem_cast",
-    "better_manufacturing:brass_gem_cast"
+    "machine_parts:bronze_gem_cast",
+    "machine_parts:brass_gem_cast"
   ]
 }

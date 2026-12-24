@@ -25,7 +25,7 @@ def verify(pin_path, cache):
                'content/contraptions/components/brasss_sifter/BrassSifterBlockEntity.class']
     with zipfile.ZipFile(archive) as jar:
         hooks = {prefix + name: hashlib.sha256(jar.read(prefix + name)).hexdigest() for name in classes}
-    return {'schema': 'better_manufacturing.sifter_fixture.v1', 'scope': 'pinned_native_archive',
+    return {'schema': 'machine_parts.sifter_fixture.v1', 'scope': 'pinned_native_archive',
             'archive': str(archive.resolve()), 'algorithm': algorithm, 'digest': digest,
             'pin_sha256': hashlib.sha256(pin_path.read_bytes()).hexdigest(), 'hook_classes': hooks}
 

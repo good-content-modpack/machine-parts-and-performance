@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "better_manufacturing:bronze_broad_axe_head_cast",
-    "better_manufacturing:brass_broad_axe_head_cast"
+    "machine_parts:bronze_broad_axe_head_cast",
+    "machine_parts:brass_broad_axe_head_cast"
   ]
 }

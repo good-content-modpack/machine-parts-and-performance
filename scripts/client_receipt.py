@@ -24,7 +24,7 @@ inputs = {Path(name).relative_to(root).as_posix(): tree(Path(name)) for name in 
 deps = [{'artifact': Path(name).name, 'sha256': sha(Path(name))} for name in (fixture / 'runtime-classpath.txt').read_text().splitlines()]
 output = fixture / 'execution.json'
 if output.exists(): raise SystemExit('Refusing to overwrite client evidence')
-output.write_text(json.dumps({'schema': 'better_manufacturing.client_fixture.v1', 'status': 'passed',
+output.write_text(json.dumps({'schema': 'machine_parts.client_fixture.v1', 'status': 'passed',
     'scope': 'isolated_userdev_v2_drill_sifter_client', 'full_roster_accepted': False, 'pack_runtime_accepted': False,
     'visual_review_required': True, 'production_fingerprint': current, 'compiled_inputs': inputs,
     'runtime_dependencies': deps, 'screenshots': images, 'witness_sha256': sha(fixture / 'client-witness.json'),

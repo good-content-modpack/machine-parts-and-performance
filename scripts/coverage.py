@@ -18,7 +18,7 @@ REQUIRED_NATIVE = {'two_reachable_builds', 'craft_install_operate', 'save_reload
 
 def validate(data, complete=False, evidence_root=None):
     errors = []
-    if data.get('schema') != 'better_manufacturing.coverage.v1': errors.append('unsupported schema')
+    if data.get('schema') != 'machine_parts.coverage.v1': errors.append('unsupported schema')
     if data.get('completion_requires_full_roster') is not True: errors.append('full roster must remain mandatory')
     components = data.get('planned_component_ids', [])
     if len(components) != 7 or len(set(components)) != len(components): errors.append('expected seven distinct planned component IDs')
@@ -86,7 +86,7 @@ def main():
     parser.add_argument('--pack', type=Path, required=True)
     parser.add_argument('--require-complete', action='store_true')
     args = parser.parse_args()
-    data = json.loads((args.pack / 'kubejs/data/better_manufacturing/coverage.json').read_text())
+    data = json.loads((args.pack / 'kubejs/data/machine_parts/coverage.json').read_text())
     errors = validate(data, args.require_complete, Path('build/evidence'))
     active = [e for e in data['entries'] if e['disposition'] != 'excluded']
     counts = {s: sum(e['status'] == s for e in active) for s in ['pending', 'implemented', 'verified']}

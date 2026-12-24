@@ -48,7 +48,7 @@ def receipt(root, fixture, expected):
     pack_scripts = {}
     pack_data = {}
     owner_outputs = {}
-    pack_root = root.parent.parent / 'better-content-modpack' / 'kubejs'
+    pack_root = root.parent.parent / 'good-content-modpack' / 'kubejs'
     pack_list = fixture / 'production-pack-inputs.txt'
     if pack_list.is_file():
         for line in pack_list.read_text().splitlines():
@@ -70,7 +70,7 @@ def receipt(root, fixture, expected):
             raise ValueError('Fluids native fixture is missing dev AdPother provenance')
         raw = json.loads(raw_receipt.read_text())
         mapped = dict(line.split('=', 1) for line in mapped_receipt.read_text().splitlines())
-        if raw.get('schema') != 'better_manufacturing.dev_adpother_fieldmap.v1' or raw.get('entry_byte_changes') != [
+        if raw.get('schema') != 'machine_parts.dev_adpother_fieldmap.v1' or raw.get('entry_byte_changes') != [
                 'coremods/create/block_breaking_kinetic_tile_hook.js']:
             raise ValueError('Wrong one-site dev AdPother raw provenance')
         if mapped.get('coordinate') != raw.get('coordinate') or mapped.get('field_transform_and_pollution_callback') != 'PENDING_SEPARATE_NATIVE_AUTHORIZATION':
@@ -95,7 +95,7 @@ def receipt(root, fixture, expected):
         if not any(dep['artifact'].startswith('kubejs-forge-') for dep in dependencies):
             raise ValueError('Positive profile is missing real KubeJS runtime')
     scope = 'selected_family_production_kubejs_userdev' if pack_scripts else ('core_create_drill_sifter_userdev' if with_sifter else ('core_and_create_drill_userdev' if with_create else 'core_contracts_and_tinkers_crafting_only'))
-    return {'schema': 'better_manufacturing.core_fixture.v1', 'status': 'passed',
+    return {'schema': 'machine_parts.core_fixture.v1', 'status': 'passed',
             'launch_mode': 'forge_userdev', 'scope': scope,
             'compiled_inputs': inputs, 'production_kubejs_scripts': pack_scripts,
             'production_pack_data': pack_data, 'native_owner_outputs': owner_outputs,

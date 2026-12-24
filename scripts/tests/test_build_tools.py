@@ -81,7 +81,7 @@ class CreateFixtureIdentityTests(unittest.TestCase):
 
 class CoverageTests(unittest.TestCase):
     def fixture(self):
-        return {'schema':'better_manufacturing.coverage.v1', 'completion_requires_full_roster':True,
+        return {'schema':'machine_parts.coverage.v1', 'completion_requires_full_roster':True,
             'new_component_ceiling':12, 'planned_component_ids':['test:component_' + str(i) for i in range(7)],
             'sources':{'test':{'sha256':'a'*64}}, 'unexpanded_recipe_only_families':[],
             'entries':[{'id':'test:drill', 'roles':{'head':['tconstruct:pick_head']},

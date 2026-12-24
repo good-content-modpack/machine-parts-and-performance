@@ -48,8 +48,8 @@ def metadata(root):
     hashed = fingerprint(root)
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True) if (root / '.git').exists() else None
     commit = head.stdout.strip() if head and head.returncode == 0 else 'source-snapshot-sha256:' + hashed
-    return ('schema=bc.custom_mod_source.v1\nrepository=better-manufacturing\n'
-            'mod_id=better_manufacturing\ncommit=' + commit + '\nproduction_fingerprint=' + hashed + '\n')
+    return ('schema=bc.custom_mod_source.v1\nrepository=tinkers-construct-and-create-machine-parts-and-performance\n'
+            'mod_id=machine_parts\ncommit=' + commit + '\nproduction_fingerprint=' + hashed + '\n')
 
 if __name__ == '__main__':
     root, output = map(Path, sys.argv[1:])

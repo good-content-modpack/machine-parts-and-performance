@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "better_manufacturing:bronze_chestplate_plating_cast",
-    "better_manufacturing:brass_chestplate_plating_cast"
+    "machine_parts:bronze_chestplate_plating_cast",
+    "machine_parts:brass_chestplate_plating_cast"
   ]
 }

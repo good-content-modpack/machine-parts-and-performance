@@ -1,0 +1,32 @@
+{
+  "values": [
+    "machine_parts:bronze_ingot_cast",
+    "machine_parts:bronze_nugget_cast",
+    "machine_parts:bronze_gem_cast",
+    "machine_parts:bronze_rod_cast",
+    "machine_parts:bronze_repair_kit_cast",
+    "machine_parts:bronze_plate_cast",
+    "machine_parts:bronze_gear_cast",
+    "machine_parts:bronze_coin_cast",
+    "machine_parts:bronze_wire_cast",
+    "machine_parts:bronze_pick_head_cast",
+    "machine_parts:bronze_small_axe_head_cast",
+    "machine_parts:bronze_small_blade_cast",
+    "machine_parts:bronze_adze_head_cast",
+    "machine_parts:bronze_hammer_head_cast",
+    "machine_parts:bronze_broad_axe_head_cast",
+    "machine_parts:bronze_broad_blade_cast",
+    "machine_parts:bronze_large_plate_cast",
+    "machine_parts:bronze_tool_binding_cast",
+    "machine_parts:bronze_tough_binding_cast",
+    "machine_parts:bronze_tool_handle_cast",
+    "machine_parts:bronze_tough_handle_cast",
+    "machine_parts:bronze_bow_limb_cast",
+    "machine_parts:bronze_bow_grip_cast",
+    "machine_parts:bronze_helmet_plating_cast",
+    "machine_parts:bronze_chestplate_plating_cast",
+    "machine_parts:bronze_leggings_plating_cast",
+    "machine_parts:bronze_boots_plating_cast",
+    "machine_parts:bronze_maille_cast"
+  ]
+}

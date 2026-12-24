@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "better_manufacturing:bronze_bow_grip_cast",
-    "better_manufacturing:brass_bow_grip_cast"
+    "machine_parts:bronze_bow_grip_cast",
+    "machine_parts:brass_bow_grip_cast"
   ]
 }

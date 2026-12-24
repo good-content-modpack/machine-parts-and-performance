@@ -42,7 +42,7 @@ group('pneumaticcraft', 'fluid_transfer', 'small_tank medium_tank large_tank hug
 group('pneumaticcraft', 'drilling', 'assembly_drill jackhammer drill_bit_iron drill_bit_compressed_iron drill_bit_diamond drill_bit_netherite', 'head', 'pick_head', 'cutting_rate hardness_limit')
 group('pneumaticcraft', 'rotating_parts', 'turbine_blade turbine_rotor pneumatic_cylinder', 'working_assembly', 'small_blade tough_handle', 'provenance_transfer')
 group('createdieselgenerators', 'engines', 'diesel_engine huge_diesel_engine large_diesel_engine engine_piston engine_turbocharger', 'working_assembly', 'tough_handle large_plate', 'conversion load thermal_envelope')
-group('better_industrial_heat', 'thermal', 'heat_pipe coolant_exchanger thermal_firebox boiler_heater', 'thermal_surface', 'large_plate', 'heat_transfer thermal_envelope')
+group('heat_pipes', 'thermal', 'heat_pipe coolant_exchanger thermal_firebox boiler_heater', 'thermal_surface', 'large_plate', 'heat_transfer thermal_envelope')
 group('powergrid', 'generation', 'generator_housing vertical_generator_housing generator_induction_rotor generator_clutch generator_commutator generator_vertical_commutator winding copper_coil resistive_coil', 'working_assembly', 'tough_handle large_plate', 'conversion load thermal_envelope')
 group('powergrid', 'motors', 'electric_motor constant_speed_motor servo electric_fan', 'rotor', 'tough_handle', 'conversion load')
 group('powergrid', 'heating', 'heating_coil basin_heater', 'thermal_support', 'large_plate', 'heat_transfer thermal_envelope')
@@ -62,8 +62,8 @@ for ns in ['sophisticatedstorage', 'sophisticatedbackpacks']:
 group('rats', 'quarry_work', 'rat_quarry rat_upgrade_quarry', 'head', 'pick_head', 'work_rate hardness_limit', 5)
 group('alexscaves', 'quarry_work', 'quarry_smasher', 'impact_head', 'hammer_head', 'work_rate', 5)
 for family, effects in [('high_speed_governor', 'speed_limit'), ('exhaust_recuperator', 'recovery'), ('brake_manifold', 'deceleration'), ('adhesion_sanders', 'adhesion_delivery'), ('compound_torque_clutch', 'torque_transfer'), ('reinforced_drawgear', 'towing_limit'), ('trestle_erector', 'work_rate')]:
-    group('better_rail_beetle', family, family + '_1 ' + family + '_2', 'working_assembly', 'tough_handle large_plate', effects, 2 if family == 'brake_manifold' else 5)
-group('better_rail_beetle', 'drives', 'better_rail_beetle steam_drive flux_traction_motor source_impeller lifeforce_ram pneumatic_expansion_motor soul_combustor spirit_warping_engine', 'working_assembly', 'tough_handle large_plate', 'drive_performance', 5)
+    group('rail_beetle', family, family + '_1 ' + family + '_2', 'working_assembly', 'tough_handle large_plate', effects, 2 if family == 'brake_manifold' else 5)
+group('rail_beetle', 'drives', 'rail_beetle steam_drive flux_traction_motor source_impeller lifeforce_ram pneumatic_expansion_motor soul_combustor spirit_warping_engine', 'working_assembly', 'tough_handle large_plate', 'drive_performance', 5)
 group('littlelogistics', 'propulsion', 'tug energy_tug steam_locomotive energy_locomotive', 'working_assembly', 'tough_handle', 'drive_performance consumption', 5)
 group('trackwork', 'running_gear', 'simple_wheel med_simple_wheel large_simple_wheel small_simple_wheel suspension_track med_suspension_track large_suspension_track phys_track med_phys_track large_phys_track oleo_wheel', 'hub_suspension', 'tough_handle bow_limb', 'mechanical_load suspension_response', 6)
 group('vs_clockwork', 'flight_actuators', 'brass_propeller_bearing copter_bearing juryrigged_propeller_bearing propeller_blade wide_propeller_blade reactionwheel andesite_flap_bearing smart_flap_bearing gyro', 'working_assembly', 'tough_handle broad_blade', 'mechanical_limit actuator_response', 6)
@@ -96,15 +96,15 @@ recipe('createdieselgenerators', 'fermentation', 'bulk_fermenter basin_lid')
 recipe('littlelogistics', 'cargo_infrastructure', 'barge barrel_barge vacuum_barge seater_barge fishing_barge fluid_barge fluid_car chest_car barrel_car seater_car tug_dock barge_dock vessel_charger locomotive_dock_rail car_dock_rail spring')
 recipe('vs_eureka', 'control', 'anchor ' + ' '.join(wood + '_ship_helm' for wood in ['oak','spruce','birch','jungle','acacia','dark_oak']))
 recipe('vs_clockwork', 'control', 'command_seat distance_sensor gyroscopic_sensor impact_sensor alt_meter redstone_resistor brass_redstone_resistor redstone_duct')
-recipe('better_rail_beetle', 'control', 'engine_cradle compact_module_frame telescopic_survey_array_1 telescopic_survey_array_2 dispatch_receiver_1 dispatch_receiver_2 dispatch_remote route_beacon caged_searchlight')
-recipe('better_industrial_heat', 'housing', 'impossible_matter_transducer')
+recipe('rail_beetle', 'control', 'engine_cradle compact_module_frame telescopic_survey_array_1 telescopic_survey_array_2 dispatch_receiver_1 dispatch_receiver_2 dispatch_remote route_beacon caged_searchlight')
+recipe('heat_pipes', 'housing', 'impossible_matter_transducer')
 
 PINS = {'create':'create', 'createsifter':'create-sifting', 'compressedcreativity':'compressedcreativity',
 'pneumaticcraft':'pneumaticcraft-repressurized', 'createdieselgenerators':'create-diesel-generators', 'powergrid':'power-grid',
 'ae2':'applied-energistics-2', 'complicated_bees':'complicated-bees', 'prettypipes':'pretty-pipes', 'littlelogistics':'little-logistics',
 'sophisticatedstorage':'sophisticated-storage', 'sophisticatedbackpacks':'sophisticated-backpacks', 'rats':'rats', 'alexscaves':'alexs-caves',
 'vs_clockwork':'create-clockwork', 'vs_eureka':'eureka-ships', 'trackwork':'trackwork', 'quark':'quark', 'morered':'more-red', 'oc2r':'oc2r'}
-CUSTOM = {'better_rail_beetle':'better-rail-beetle-0.1.0.jar', 'better_industrial_heat':'better-industrial-heat-0.1.0.jar'}
+CUSTOM = {'rail_beetle':'rail-beetle-automatic-track-layer-0.1.0.jar', 'heat_pipes':'create-heat-pipes-and-coolant-loops-0.1.0.jar'}
 
 def recipe_outputs(value):
     result = []
@@ -149,7 +149,7 @@ def generate(pack, cache):
                 'native_recipe_ids':sorted(recipes.get(identity, [])),
                 'pack_recipe_ids':(['kubejs:powered_works/workshop/basin'] if identity == 'create:basin' else []),
                 'asset_evidence':[p for p in candidates if p in archives[ns]],
-                'adapter':('better_manufacturing:' + ns + '/' + family) if disposition == 'material_dependent' else None,
+                'adapter':('machine_parts:' + ns + '/' + family) if disposition == 'material_dependent' else None,
                 'status':'pending', 'acquisition_audit':'pending', 'native_reference_audit':'pending',
                 'verification':[]})
     for entry in entries:
@@ -159,8 +159,8 @@ def generate(pack, cache):
         elif entry['id'] in CLOSED_DEFERRED_IDS:
             entry['disposition'] = 'excluded'
             entry['exclusion_reason'] = 'user_deferred_closed_acquisition'
-    return {'schema':'better_manufacturing.coverage.v1', 'completion_requires_full_roster':True,
-        'new_component_ceiling':12, 'planned_component_ids':['better_manufacturing:' + p for p in
+    return {'schema':'machine_parts.coverage.v1', 'completion_requires_full_roster':True,
+        'new_component_ceiling':12, 'planned_component_ids':['machine_parts:' + p for p in
         ['pla_stock','pp_stock','lactide','propylene','tin_carboxylate_catalyst','supported_dehydrogenation_catalyst','coordination_polymerisation_catalyst']],
         'sources':sources, 'entries':sorted(entries, key=lambda e:e['id']),
         'selection_findings':[{'kind':'missing_asset_evidence', 'ids':sorted(ORIGINAL_DEFERRED_IDS),
@@ -185,7 +185,7 @@ def generate(pack, cache):
 
 if __name__ == '__main__':
     pack = Path(sys.argv[1]).resolve(); cache = Path(sys.argv[2]).resolve()
-    target = pack / 'kubejs/data/better_manufacturing/coverage.json'
+    target = pack / 'kubejs/data/machine_parts/coverage.json'
     if target.exists(): raise SystemExit('Refusing to overwrite reviewed manifest; update explicitly')
     target.parent.mkdir(parents=True, exist_ok=True)
     data = generate(pack, cache); target.write_text(json.dumps(data, indent=2) + '\n')

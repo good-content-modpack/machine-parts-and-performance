@@ -35,7 +35,7 @@ def verify(pin_path, slim_path, cache):
             path = 'com/simibubi/create/' + name + '.class'
             if distribution.read(path) != fixture.read(path): raise ValueError('Create hook/API bytecode drift: ' + name)
             classes[name] = hashlib.sha256(distribution.read(path)).hexdigest()
-    return {'schema': 'better_manufacturing.create_fixture_identity.v1', 'source_revision': commit,
+    return {'schema': 'machine_parts.create_fixture_identity.v1', 'source_revision': commit,
             'public_artifact_sha256': hashlib.sha256(public).hexdigest(), 'slim_artifact_sha256': hashlib.sha256(slim).hexdigest(),
             'matching_classes': classes, 'pack_runtime_accepted': False}
 

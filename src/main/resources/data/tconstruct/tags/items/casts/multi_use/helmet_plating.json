@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "better_manufacturing:bronze_helmet_plating_cast",
-    "better_manufacturing:brass_helmet_plating_cast"
+    "machine_parts:bronze_helmet_plating_cast",
+    "machine_parts:brass_helmet_plating_cast"
   ]
 }

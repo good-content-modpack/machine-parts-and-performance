@@ -23,7 +23,7 @@ HOOK = 'coremods/create/block_breaking_kinetic_tile_hook.js'
 HOOK_SHA = '90d9bf0c40bb268a90196b6b2f6634bdd7bab577aca50e81a65bd7d7c29ea3a6'
 BEFORE = b"resolveName('f_58857_')"
 AFTER = b"Java.type('net.minecraftforge.coremod.api.ASMAPI').mapField('f_58857_')"
-GROUP = 'com.bettercontent.manufacturing.dev'
+GROUP = 'com.goodcontent.machineparts.dev'
 ARTIFACT = 'adpother-fieldmap-1.20.1'
 VERSION = '8.1.54.0-fieldmap.1'
 COORDINATE = f'{GROUP}:{ARTIFACT}:{VERSION}'
@@ -122,7 +122,7 @@ def prepare(raw, mapped_cache, root):
            f'<artifactId>{ARTIFACT}</artifactId><version>{VERSION}</version>'
            '<packaging>jar</packaging></project>\n').encode()
     record = {
-        'schema': 'better_manufacturing.dev_adpother_fieldmap.v1',
+        'schema': 'machine_parts.dev_adpother_fieldmap.v1',
         'scope': 'LOCAL_ONLY_FORGE_USERDEV_NOT_PRODUCTION_OR_REDISTRIBUTION',
         'coordinate': COORDINATE,
         'original_raw': str(raw.resolve()), 'original_raw_sha256': RAW_SHA,

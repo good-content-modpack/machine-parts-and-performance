@@ -5,7 +5,7 @@ from pathlib import Path
 import struct
 import zlib
 
-ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/better_manufacturing'
+ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/machine_parts'
 OUTLINE = (42, 48, 55, 255)
 
 
@@ -52,7 +52,7 @@ def save(name, image):
     encoded = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 16, 16, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(pixels, 9)) + chunk(b'IEND', b'')
     texture = ROOT / 'textures/item' / (name + '.png'); texture.parent.mkdir(parents=True, exist_ok=True); texture.write_bytes(encoded)
     model = ROOT / 'models/item' / (name + '.json'); model.parent.mkdir(parents=True, exist_ok=True)
-    model.write_text(json.dumps({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'better_manufacturing:item/' + name}}, indent=2) + '\n')
+    model.write_text(json.dumps({'parent': 'minecraft:item/generated', 'textures': {'layer0': 'machine_parts:item/' + name}}, indent=2) + '\n')
 
 if __name__ == '__main__':
     save('pla_stock', stock((216, 201, 164, 255), (249, 238, 204, 255), (160, 143, 115, 255)))

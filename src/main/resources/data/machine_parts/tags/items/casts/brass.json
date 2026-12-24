@@ -1,0 +1,32 @@
+{
+  "values": [
+    "machine_parts:brass_ingot_cast",
+    "machine_parts:brass_nugget_cast",
+    "machine_parts:brass_gem_cast",
+    "machine_parts:brass_rod_cast",
+    "machine_parts:brass_repair_kit_cast",
+    "machine_parts:brass_plate_cast",
+    "machine_parts:brass_gear_cast",
+    "machine_parts:brass_coin_cast",
+    "machine_parts:brass_wire_cast",
+    "machine_parts:brass_pick_head_cast",
+    "machine_parts:brass_small_axe_head_cast",
+    "machine_parts:brass_small_blade_cast",
+    "machine_parts:brass_adze_head_cast",
+    "machine_parts:brass_hammer_head_cast",
+    "machine_parts:brass_broad_axe_head_cast",
+    "machine_parts:brass_broad_blade_cast",
+    "machine_parts:brass_large_plate_cast",
+    "machine_parts:brass_tool_binding_cast",
+    "machine_parts:brass_tough_binding_cast",
+    "machine_parts:brass_tool_handle_cast",
+    "machine_parts:brass_tough_handle_cast",
+    "machine_parts:brass_bow_limb_cast",
+    "machine_parts:brass_bow_grip_cast",
+    "machine_parts:brass_helmet_plating_cast",
+    "machine_parts:brass_chestplate_plating_cast",
+    "machine_parts:brass_leggings_plating_cast",
+    "machine_parts:brass_boots_plating_cast",
+    "machine_parts:brass_maille_cast"
+  ]
+}

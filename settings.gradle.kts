@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = "better-manufacturing"
+rootProject.name = "tinkers-construct-and-create-machine-parts-and-performance"

@@ -1,0 +1,39 @@
+package com.goodcontent.machineparts.integration.create;
+
+import com.goodcontent.machineparts.persistence.SettingsNbt;
+import com.simibubi.create.content.kinetics.drill.DrillBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.*;
+import net.minecraft.nbt.*;
+
+/** Create's native behaviour lifecycle owns save, client packets and contraption assembly NBT. */
+public final class DrillBuildBehaviour extends BlockEntityBehaviour {
+    public static final BehaviourType<DrillBuildBehaviour> TYPE = new BehaviourType<>("machine_parts:drill");
+    private Tag raw;
+    private DrillEngineering.State cached;
+    public DrillBuildBehaviour(DrillBlockEntity blockEntity) { super(blockEntity); }
+    @Override public BehaviourType<?> getType() { return TYPE; }
+    @Override public void read(CompoundTag nbt, boolean clientPacket) {
+        raw = nbt.contains(SettingsNbt.KEY) ? nbt.get(SettingsNbt.KEY).copy() : null;
+        cached = null;
+    }
+    @Override public void write(CompoundTag nbt, boolean clientPacket) { if (raw != null) nbt.put(SettingsNbt.KEY, raw.copy()); }
+    @Override public boolean isSafeNBT() { return true; }
+    @Override public void writeSafe(CompoundTag nbt) { write(nbt, false); }
+    public boolean hasRecord() { return raw != null; }
+    public CompoundTag record() { var tag = new CompoundTag(); write(tag, false); return tag; }
+    public DrillEngineering.State state() {
+        if (cached == null) cached = DrillEngineering.evaluate(record());
+        return cached;
+    }
+    public void install(CompoundTag itemTag) {
+        read(itemTag, false);
+        blockEntity.setChanged();
+        refreshKinetics();
+    }
+    public void refreshKinetics() {
+        cached = null;
+        blockEntity.sendData();
+        if (blockEntity instanceof DrillBlockEntity drill && !drill.getLevel().isClientSide && drill.hasNetwork())
+            drill.getOrCreateNetwork().updateStressFor(drill, drill.calculateStressApplied());
+    }
+}
