@@ -27,13 +27,18 @@ import java.util.List;
 public final class MechanicalPartVariantRecipe extends MechanicalCraftingRecipe {
     public record Part(String role, int slot) {}
 
+    // The first diesel engine inherits two independent pistons as well as its rod and chamber.
+    private static int maxBindings(String function) {
+        return "machine_parts:createdieselgenerators/engines".equals(function) ? 4 : 3;
+    }
+
     private final String function;
     private final List<Part> parts;
 
     public MechanicalPartVariantRecipe(MechanicalCraftingRecipe nativeRecipe, String function, List<Part> parts) {
         super(nativeRecipe.getId(), nativeRecipe.getGroup(), nativeRecipe.getWidth(), nativeRecipe.getHeight(),
             nativeRecipe.getIngredients(), nativeRecipe.getResultItem(RegistryAccess.EMPTY).copy(), nativeRecipe.acceptsMirrored());
-        if (getWidth() != 3 || (getHeight() != 4 && getHeight() != 5) || parts.isEmpty() || parts.size() > 3)
+        if (getWidth() != 3 || (getHeight() != 4 && getHeight() != 5) || parts.isEmpty() || parts.size() > maxBindings(function))
             throw new IllegalArgumentException("Expected a 3x4 or 3x5 cost-preserving craft");
         var slots = new HashSet<Integer>();
         var roles = new HashSet<String>();
@@ -109,7 +114,7 @@ public final class MechanicalPartVariantRecipe extends MechanicalCraftingRecipe 
             var nativeRecipe = (MechanicalCraftingRecipe) vanilla.fromNetwork(id, buf);
             String function = buf.readUtf(192);
             int count = buf.readVarInt();
-            if (count < 1 || count > 3) throw new IllegalArgumentException("Invalid mechanical part count");
+            if (count < 1 || count > maxBindings(function)) throw new IllegalArgumentException("Invalid mechanical part count");
             var parts = new ArrayList<Part>();
             for (int i = 0; i < count; i++) parts.add(new Part(buf.readUtf(48), buf.readVarInt()));
             return new MechanicalPartVariantRecipe(nativeRecipe, function, parts);
